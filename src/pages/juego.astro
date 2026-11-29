@@ -2,17 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout titulo="Juega con Ona" descripcion="Un paseo de plataformas con Ona: salta, encuentra conejos y vuelve a casa.">
+<BaseLayout titulo="Juega con Ona" descripcion="Ona avanza sola: salta sobre jabalíes y agáchate bajo las jirafas.">
   <section class="juego">
     <div class="game-intro">
       <p class="etiqueta">Un paseo con Ona · dibujos originales</p>
       <h1>Juega con Ona</h1>
-      <p>Salta entre las plataformas, encuentra los tres conejos y esquiva al jabalí del camino. La casita es la meta: puedes volver sin encontrarlos todos. Tienes tres vidas; después de un contacto, Ona queda protegida un instante.</p>
+      <p>Ona avanza sola y tiene cinco vidas. Salta sobre el lomo de los jabalíes para eliminarlos y ganar 5 puntos; agáchate para pasar bajo las jirafas. Cada conejo suma 1 punto. Los contactos laterales y no agacharse restan una vida, con protección breve tras el daño.</p>
+      <p><strong>Prototipo de acciones:</strong> este tramo todavía tiene final. El recorrido infinito y la aceleración llegarán en una fase posterior.</p>
     </div>
     <div class="game-shell" data-game>
       <div class="game-stage" id="partida-ona" data-stage>
       <div class="game-hud">
-        <p>Vidas: <span data-lives>3</span> · Conejos: <span data-count>0</span>/3</p>
+        <p>Vidas: <span data-lives>5</span> · Puntos: <span data-score>0</span> · Conejos: <span data-count>0</span>/3</p>
         <div class="game-actions">
           <button type="button" data-start>Jugar</button>
           <button type="button" data-pause disabled>Pausa</button>
@@ -27,13 +28,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
       <div class="game-controls" aria-label="Controles de juego">
         <div class="game-directions">
-          <button type="button" data-action="izquierda" aria-label="Mover a la izquierda" disabled>←</button>
-          <button type="button" data-action="derecha" aria-label="Mover a la derecha" disabled>→</button>
+          <button type="button" data-action="agachar" aria-label="Agacharse: mantener pulsado" disabled>Agachar</button>
         </div>
         <button type="button" data-action="salto" disabled>Saltar</button>
       </div>
       </div>
-      <p id="instrucciones-juego"><strong>Teclado:</strong> enfoca el campo de juego y usa ←/→ o A/D para moverte y Espacio, ↑ o W para saltar. Escape pausa. Tab permite salir sin atrapar el foco.<br /><strong>Táctil:</strong> mantén una dirección con un dedo y pulsa Saltar con otro. Mantener Saltar no repite el salto. Horizontal recomendado, no obligatorio. Al interrumpir la partida tendrás que pulsar Continuar. Si el navegador lo permite, usa Pantalla completa y Salir; no se cambia la orientación automáticamente.</p>
+      <p id="instrucciones-juego"><strong>Teclado:</strong> enfoca el campo; Espacio, ↑ o W salta, ↓ o S mantenida agacha. No hay dirección manual. Escape pausa y Tab permite salir sin atrapar el foco.<br /><strong>Táctil:</strong> pulsa Saltar o mantén Agachar. Mantener Saltar no repite el salto. Agacharse tiene prioridad en el suelo; no se encoge en el aire ni salta mientras está agachada. Si sueltas bajo una jirafa, Ona espera a tener espacio para levantarse. Horizontal recomendado, no obligatorio. Tras una interrupción, pulsa Continuar. Pantalla completa y Salir son voluntarios, sin cambiar orientación automáticamente.</p>
       <p class="game-note">El escenario es visual: los botones y estados están en HTML, pero esto no ofrece una experiencia de juego íntegramente accesible. El juego no tiene sonido ni guarda partidas.</p>
       <noscript><p>JavaScript está desactivado. Puedes seguir leyendo la historia y el diario de Ona mediante la navegación de la web.</p></noscript>
     </div>

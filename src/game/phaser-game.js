@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { capturar, golpear, terminar } from './rules.js';
+import { capturar, pisar, golpear, terminar } from './rules.js';
+import { MOVIMIENTO, esPisoton, cajaOna, solapan, postura, aplicarPostura } from './mechanics.js';
 import { NIVEL } from './level.js';
 import { crearPersonajes, crearPaisaje } from './art.js';
 
@@ -43,9 +44,10 @@ export function crearJuego(parent, entrada, partida, informar) {
             suelo.add(bloque);
             this.add.rectangle(x, y - 9, ancho, 6, 0x83b28a);
           }
-          this.ona = this.add.sprite(70, 280, 'ona-quieta');
+          this.ona = this.add.sprite(70, 280, 'ona-quieta').setDepth(1);
           this.physics.add.existing(this.ona);
           this.ona.body.setSize(64, 56).setOffset(16, 24).setCollideWorldBounds(true);
+          this.agachada = false;
           this.physics.add.collider(this.ona, suelo);
           this.cameras.main.startFollow(this.ona, true);
           const conejos = this.physics.add.staticGroup();
@@ -62,18 +64,39 @@ export function crearJuego(parent, entrada, partida, informar) {
               informar();
             }
           });
-          this.jabali = this.add.sprite(940, 292, 'jabali-0');
-          this.physics.add.existing(this.jabali);
-          this.jabali.body.setSize(64, 42).setOffset(8, 14).setAllowGravity(false).setVelocityX(NIVEL.jabali.velocidad);
-          if (!this.reducirMovimiento.matches) this.jabali.play('jabali-camina');
-          this.physics.add.overlap(this.ona, this.jabali, () => {
+          this.jabalies = this.physics.add.group({ allowGravity: false });
+          for (const { id, x } of NIVEL.jabalies) {
+            const jabali = this.add.sprite(x, 292, 'jabali-0').setData('id', id).setData('origen', x);
+            this.jabalies.add(jabali);
+            jabali.body.setSize(64, 42).setOffset(8, 14).setVelocityX(35);
+            if (!this.reducirMovimiento.matches) jabali.play('jabali-camina');
+          }
+          this.physics.add.overlap(this.ona, this.jabalies, (_, jabali) => {
+            const b = this.ona.body;
+            if (esPisoton({ left: b.left, right: b.right, bottom: b.bottom, previousBottom: b.prev.y + b.height, velocityY: b.velocity.y }, jabali.body)) {
+              if (pisar(partida, jabali.getData('id'))) {
+                this.jabalies.remove(jabali, true, true);
+                b.setVelocityY(MOVIMIENTO.rebote);
+                informar();
+              }
+            } else if (golpear(partida, this.time.now)) informar();
+          });
+          this.jirafas = this.physics.add.staticGroup();
+          for (const { x } of NIVEL.jirafas) {
+            const jirafa = this.add.sprite(x, 180, 'jirafa');
+            this.jirafas.add(jirafa);
+            // Las patas se dibujan detrás del paso: el obstáculo es vientre/cuello.
+            jirafa.body.setSize(116, 166, false).setOffset(22, 80);
+            this.add.text(x - 60, 18, 'Agáchate ↓', { fontFamily: 'sans-serif', fontSize: '16px', color: '#123a43' });
+          }
+          this.physics.add.overlap(this.ona, this.jirafas, () => {
             if (golpear(partida, this.time.now)) informar();
           });
           const meta = this.add.rectangle(NIVEL.meta, 260, 24, 120, 0, 0);
           this.physics.add.existing(meta, true);
           this.physics.add.overlap(this.ona, meta, () => { terminar(partida); informar(); });
-          this.add.text(28, 24, 'Un paseo con Ona', { fontFamily: 'sans-serif', fontSize: '18px', color: '#123a43' });
-          this.add.text(1610, 182, '¡A casa!', { fontFamily: 'sans-serif', fontSize: '18px', color: '#123a43' });
+          this.add.text(28, 24, 'Prueba de acciones · Ona avanza sola', { fontFamily: 'sans-serif', fontSize: '16px', color: '#123a43' });
+          this.add.text(NIVEL.meta - 85, 182, 'Fin de la prueba', { fontFamily: 'sans-serif', fontSize: '16px', color: '#123a43' });
           game.canvas.setAttribute('role', 'img');
           game.canvas.setAttribute('aria-label', 'Escenario visual de plataformas de Ona. Controles e instrucciones fuera del canvas.');
           const nivel = this;
@@ -110,21 +133,31 @@ export function crearJuego(parent, entrada, partida, informar) {
       }
       update() {
         if (partida.estado !== 'jugando') return;
-        const direccion = entrada.eje();
-        this.ona.body.setVelocityX(direccion * 220);
-        if (direccion) this.ona.setFlipX(direccion < 0);
-        if (entrada.saltar() && this.ona.body.blocked.down) this.ona.body.setVelocityY(-470);
-        if (!this.ona.body.blocked.down || !direccion || this.reducirMovimiento.matches) {
+        const b = this.ona.body;
+        b.setVelocityX(MOVIMIENTO.velocidad);
+        const normal = cajaOna(b.center.x, b.bottom, false);
+        const techo = this.jirafas.getChildren().some(j => solapan(normal, j.body));
+        const agachada = postura(entrada.agacharse(), b.blocked.down, this.agachada, techo);
+        if (agachada !== this.agachada) {
+          this.agachada = agachada;
+          aplicarPostura(b, agachada);
+        }
+        const salto = entrada.saltar(); // Consumir incluso si se agacha: sin salto diferido.
+        if (salto && b.blocked.down && !agachada) b.setVelocityY(MOVIMIENTO.salto);
+        if (agachada || !b.blocked.down || this.reducirMovimiento.matches) {
           this.ona.anims.stop();
-          this.ona.setTexture(this.ona.body.blocked.down ? 'ona-quieta' : 'ona-aire');
+          this.ona.setTexture(agachada ? 'ona-agachada' : b.blocked.down ? 'ona-quieta' : 'ona-aire');
         } else this.ona.play('ona-camina', true);
-        if (this.jabali.x < NIVEL.jabali.desde) this.jabali.body.setVelocityX(NIVEL.jabali.velocidad);
-        if (this.jabali.x > NIVEL.jabali.hasta) this.jabali.body.setVelocityX(-NIVEL.jabali.velocidad);
-        this.jabali.setFlipX(this.jabali.body.velocity.x < 0);
+        for (const jabali of this.jabalies.getChildren()) {
+          const origen = jabali.getData('origen');
+          if (jabali.x < origen - 35) jabali.body.setVelocityX(35);
+          if (jabali.x > origen + 35) jabali.body.setVelocityX(-35);
+          jabali.setFlipX(jabali.body.velocity.x < 0);
+          if (this.reducirMovimiento.matches) jabali.anims.stop();
+        }
         // Protección visible y constante: sin parpadeos ni sacudidas de cámara.
         this.ona.setAlpha(this.time.now < partida.invulnerableHasta ? 0.65 : 1);
         if (this.reducirMovimiento.matches) {
-          this.jabali.anims.stop();
           for (const conejo of this.children.list) if (conejo.getData('id')) conejo.anims.stop();
         }
       }

@@ -39,6 +39,32 @@ export function crearPersonajes(scene) {
       linea(g, 62, 39, 73, 41, 4, 0xe09a44);
     });
   }
+  textura('ona-agachada', 96, 80, g => {
+    linea(g, 20, 63, 7, 56, 5, C.blanco);
+    elipse(g, 43, 62, 61, 23, C.blanco);
+    g.fillStyle(C.negro).fillEllipse(30, 61, 25, 21);
+    linea(g, 28, 70, 20, 76, 6, C.blanco); linea(g, 61, 70, 70, 76, 6, C.blanco);
+    elipse(g, 20, 76, 16, 6, C.negro); elipse(g, 70, 76, 16, 6, C.negro);
+    elipse(g, 72, 57, 28, 24, C.negro);
+    elipse(g, 83, 62, 23, 14, C.blanco);
+    elipse(g, 62, 61, 12, 24, C.negro);
+    g.fillStyle(C.blanco).fillEllipse(75, 55, 5, 17);
+    g.fillStyle(C.tinta).fillCircle(80, 54, 2).fillEllipse(92, 61, 6, 5);
+  });
+  textura('jirafa', 160, 280, g => {
+    // Patas al fondo, a ambos lados del hueco. Vientre a y=246 (mundo 286).
+    linea(g, 18, 225, 8, 278, 9, 0xc2a174); linea(g, 141, 225, 153, 278, 9, 0xc2a174);
+    elipse(g, 79, 210, 132, 72, 0xffda76);
+    g.fillStyle(0xffda76).fillRoundedRect(103, 41, 27, 162, 10);
+    g.lineStyle(2, C.tinta).strokeRoundedRect(103, 41, 27, 162, 10);
+    elipse(g, 121, 38, 51, 35, 0xffda76);
+    linea(g, 107, 24, 104, 9, 5); linea(g, 125, 23, 128, 8, 5);
+    elipse(g, 98, 28, 20, 10, 0xffda76);
+    for (const [x, y] of [[40, 199], [74, 220], [107, 205], [119, 163], [112, 115], [119, 71]]) {
+      g.fillStyle(0x87503c).fillEllipse(x, y, 16, 19);
+    }
+    g.fillStyle(C.tinta).fillCircle(133, 34, 3).fillEllipse(143, 43, 6, 4);
+  });
   for (let frame = 0; frame < 2; frame++) {
     textura(`conejo-${frame}`, 32, 40, g => {
       elipse(g, 11, 11 - frame, 8, 21, C.crema);

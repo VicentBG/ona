@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 test('la partida captura una vez, limita daño y separa pausa y finales', async () => {
   const { nuevaPartida, capturar, golpear, terminar } = await import('../src/game/rules.js');
   const s = nuevaPartida();
-  assert.equal(s.vidas, 3);
+  assert.equal(s.vidas, 5);
   assert.equal(capturar(s, 'a'), true);
   assert.equal(capturar(s, 'a'), false);
   assert.equal(s.capturas.size, 1);
@@ -19,6 +19,8 @@ test('la partida captura una vez, limita daño y separa pausa y finales', async 
   s.estado = 'jugando';
   assert.equal(golpear(s, 2000), true);
   assert.equal(golpear(s, 4000), true);
+  assert.equal(golpear(s, 6000), true);
+  assert.equal(golpear(s, 8000), true);
   assert.equal(s.estado, 'fin');
   terminar(s);
   assert.equal(s.estado, 'fin');
@@ -31,18 +33,17 @@ test('la partida captura una vez, limita daño y separa pausa y finales', async 
 test('entradas simultáneas se liberan por fuente y salto solo tiene un flanco', async () => {
   const { crearEntrada } = await import('../src/game/input.js');
   const i = crearEntrada();
-  i.pulsar('p1', 'derecha'); i.pulsar('p2', 'salto');
-  assert.equal(i.eje(), 1);
+  i.pulsar('p1', 'agachar'); i.pulsar('p2', 'salto');
+  assert.equal(i.agacharse(), true);
   assert.equal(i.saltar(), true);
   assert.equal(i.saltar(), false);
   i.pulsar('p2', 'salto');
   assert.equal(i.saltar(), false, 'No repetir por mantener el botón');
   i.soltar('p2');
-  assert.equal(i.eje(), 1);
-  i.pulsar('k1', 'derecha'); i.soltar('p1');
-  assert.equal(i.eje(), 1, 'Otra fuente todavía mantiene la dirección');
-  i.pulsar('p3', 'izquierda'); assert.equal(i.eje(), 0);
-  i.limpiar(); assert.equal(i.eje(), 0); assert.equal(i.saltar(), false);
+  assert.equal(i.agacharse(), true);
+  i.pulsar('k1', 'agachar'); i.soltar('p1');
+  assert.equal(i.agacharse(), true, 'Otra fuente todavía mantiene la postura');
+  i.limpiar(); assert.equal(i.agacharse(), false); assert.equal(i.saltar(), false);
 });
 
 test('la ruta ofrece controles HTML y carga el motor solo mediante import dinámico', async () => {
@@ -50,8 +51,9 @@ test('la ruta ofrece controles HTML y carga el motor solo mediante import dinám
   assert.match(page, /<h1[^>]*>Juega con Ona<\/h1>/);
   assert.match(page, /<noscript>/);
   assert.match(page, /data-start/);
-  assert.match(page, /data-action="izquierda"/);
-  assert.match(page, /data-action="derecha"/);
+  assert.match(page, /data-action="agachar"/);
+  assert.doesNotMatch(page, /data-action="(?:izquierda|derecha)"/);
+  assert.match(page, /data-score/);
   assert.match(page, /data-action="salto"/);
   assert.doesNotMatch(page, /<canvas|modulepreload/);
   const source = await read('src/game/controller.js');

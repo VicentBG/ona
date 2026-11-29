@@ -9,10 +9,7 @@ export function crearEntrada() {
       fuentes.set(fuente, accion);
     },
     soltar(fuente) { fuentes.delete(fuente); },
-    eje() {
-      const acciones = [...fuentes.values()];
-      return Number(acciones.includes('derecha')) - Number(acciones.includes('izquierda'));
-    },
+    agacharse() { return [...fuentes.values()].includes('agachar'); },
     saltar() { const pendiente = saltoPendiente; saltoPendiente = false; return pendiente; },
     limpiar() { fuentes.clear(); saltoPendiente = false; },
   };

@@ -1,10 +1,18 @@
 export function nuevaPartida() {
-  return { estado: 'jugando', vidas: 3, capturas: new Set(), invulnerableHasta: -1 };
+  return { estado: 'jugando', vidas: 5, puntos: 0, capturas: new Set(), abatidos: new Set(), invulnerableHasta: -1 };
 }
 
 export function capturar(partida, id) {
   if (partida.estado !== 'jugando' || partida.capturas.has(id)) return false;
   partida.capturas.add(id);
+  partida.puntos += 1;
+  return true;
+}
+
+export function pisar(partida, id) {
+  if (partida.estado !== 'jugando' || partida.abatidos.has(id)) return false;
+  partida.abatidos.add(id);
+  partida.puntos += 5;
   return true;
 }
 

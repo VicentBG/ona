@@ -1,18 +1,19 @@
-// Un único paseo corto. Coordenadas lógicas, nunca píxeles del dispositivo.
+// E1: tramo acotado para probar acciones. Infinito/aceleración pertenecen a E2.
 export const NIVEL = {
-  ancho: 1800,
+  ancho: 3600,
   alto: 360,
   suelo: 320,
-  plataformas: [
-    { x: 310, y: 250, ancho: 140 },
-    { x: 560, y: 180, ancho: 140 },
-    { x: 1250, y: 250, ancho: 140 },
-  ],
+  plataformas: [],
   conejos: [
-    { id: 'prado', x: 150, y: 210 },
-    { id: 'mirador', x: 560, y: 125 },
-    { id: 'regreso', x: 1250, y: 195 },
+    { id: 'prado', x: 200, y: 295 },
+    { id: 'salto', x: 500, y: 210 },
+    { id: 'paso', x: 1000, y: 295 },
   ],
-  jabali: { desde: 850, hasta: 1030, velocidad: 65 },
-  meta: 1690,
+  jabalies: [
+    { id: 'entrada', x: 500 },
+    { id: 'medio', x: 1450 },
+    { id: 'salida', x: 2350 },
+  ],
+  jirafas: [{ x: 1000 }, { x: 1900 }, { x: 2800 }],
+  meta: 3400,
 };

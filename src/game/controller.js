@@ -42,6 +42,7 @@ export function montarJuego(root) {
     escenario.dataset.state = fase;
     root.querySelector('[data-lives]').textContent = partida.vidas;
     root.querySelector('[data-count]').textContent = partida.capturas.size;
+    root.querySelector('[data-score]').textContent = partida.puntos;
     inicio.hidden = Boolean(juego);
     inicio.disabled = fase === 'cargando';
     pausa.disabled = fase !== 'jugando';
@@ -63,9 +64,9 @@ export function montarJuego(root) {
     fase = partida.estado;
     if (fase === 'victoria' || fase === 'fin') {
       limpiar(); juego?.pausar();
-      pintar(fase === 'victoria' ? `¡Meta! Conejos: ${partida.capturas.size} de 3. Puedes reiniciar.` : 'Fin de partida. Sin vidas. Puedes reiniciar.');
+      pintar(fase === 'victoria' ? `Tramo de prueba completado. ${partida.puntos} puntos. Puedes reiniciar.` : `Fin de partida. Sin vidas. ${partida.puntos} puntos. Puedes reiniciar.`);
     } else {
-      pintar(`Jugando. ${partida.vidas} vidas. Conejos: ${partida.capturas.size} de 3.`);
+      pintar(`Jugando. ${partida.vidas} vidas. ${partida.puntos} puntos. Ona avanza sola.`);
     }
   }
   function enfocar() {
@@ -125,7 +126,7 @@ export function montarJuego(root) {
     enfocar(); juego.reiniciar(); informar();
   });
 
-  const teclas = { ArrowLeft: 'izquierda', KeyA: 'izquierda', ArrowRight: 'derecha', KeyD: 'derecha', Space: 'salto', ArrowUp: 'salto', KeyW: 'salto' };
+  const teclas = { ArrowDown: 'agachar', KeyS: 'agachar', Space: 'salto', ArrowUp: 'salto', KeyW: 'salto' };
   on(root, 'keydown', (event) => {
     if (event.code === 'Escape') { pausar(); return; }
     if (fase !== 'jugando' || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -181,7 +182,7 @@ export function montarJuego(root) {
     if (entry.intersectionRatio < 0.5) pausar('Área de juego fuera de vista. En pausa; pulsa Continuar.');
   }, { threshold: [0, 0.5] });
   observador.observe(campo);
-  pintar('Pulsa Jugar para empezar el paseo.');
+  pintar('Pulsa Jugar para probar las nuevas acciones. Ona avanzará sola.');
   return () => {
     eliminado = true;
     limpiar(); observador.disconnect(); abort.abort();
