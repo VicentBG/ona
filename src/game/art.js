@@ -1,3 +1,5 @@
+import { AMBIENTES, coloresTerreno, estadoAmbiente } from './ambientes.js';
+
 // Caricaturas originales dibujadas con primitivas. Sin fotos, fuentes externas
 // ni sprites de terceros. Las texturas pertenecen a la instancia de Phaser.
 const C = { tinta: 0x123a43, blanco: 0xfffdf8, negro: 0x172a30, rosa: 0xf4adad, crema: 0xfff4dc, marron: 0x87503c };
@@ -89,22 +91,94 @@ export function crearPersonajes(scene) {
   }
 }
 
+function dibujarAmbiente(g, a, nivel) {
+  g.clear().fillStyle(a.cielo).fillRect(0, 0, nivel.ancho, nivel.alto);
+  if (a.noche) {
+    // Luna y estrellas fijas: sin destellos, partículas o movimiento espacial.
+    for (const [x, y] of [[250, 40], [330, 75], [440, 28], [605, 92]]) g.fillStyle(0xfff4dc).fillCircle(x, y, 2);
+    g.fillStyle(0xfff4dc).fillCircle(550, 55, 18);
+    g.fillStyle(a.cielo).fillCircle(558, 49, 16);
+  } else {
+    g.fillStyle(0xffda76).fillCircle(550, 55, 20);
+    g.fillStyle(0xfffdf8).fillEllipse(300, 55, 100, 25).fillEllipse(330, 50, 60, 30);
+  }
+  g.fillStyle(a.relieve).fillEllipse(200, 190, 700, 180).fillEllipse(580, 180, 400, 180);
+  if (a.bioma === 'tundra') for (const x of [90, 370, 610]) {
+    g.fillStyle(a.relieve).fillTriangle(x - 120, 170, x, 60, x + 120, 170);
+    g.fillStyle(0xf9fcfd).fillTriangle(x - 35, 90, x, 60, x + 35, 90);
+  }
+  // Lomas y vegetación llegan al mismo suelo que los actores: sin panel a y=155.
+  // Toda esta capa es paisaje sin contornos ni cuerpos, de menor contraste que
+  // los obstáculos; se compone opaca antes de fundir los dos ambientes.
+  const c = coloresTerreno(a);
+  g.fillStyle(c.base).fillEllipse(320, 355, 1400, 470);
+  g.fillStyle(c.loma).fillEllipse(75, 410, 850, 490).fillEllipse(650, 435, 650, 470);
+  if (a.bioma === 'bosque') {
+    for (const [x, copa] of [[35, 160], [400, 140], [610, 190]]) {
+      g.fillStyle(c.troncos).fillRect(x - 6, copa, 12, nivel.suelo - copa);
+      g.fillStyle(c.vegetacion).fillCircle(x, copa, 48).fillCircle(x - 30, copa + 25, 38).fillCircle(x + 30, copa + 25, 38);
+    }
+  } else if (a.bioma === 'selva') {
+    for (const [x, copa] of [[45, 115], [410, 150], [620, 125]]) {
+      g.fillStyle(c.troncos).fillRect(x - 5, copa, 10, nivel.suelo - copa);
+      g.fillStyle(c.vegetacion).fillTriangle(x, copa, x - 80, copa + 60, x - 25, copa - 5)
+        .fillTriangle(x, copa, x + 80, copa + 60, x + 25, copa - 5).fillEllipse(x, copa - 5, 100, 25);
+      g.fillEllipse(x - 30, 305, 65, 25).fillEllipse(x + 30, 305, 65, 25);
+    }
+    g.lineStyle(3, c.vegetacion).lineBetween(260, 0, 260, 235).lineBetween(470, 0, 470, 190);
+  } else if (a.bioma === 'desierto') {
+    for (const [x, alto] of [[35, 140], [400, 170], [610, 120]]) {
+      const y = nivel.suelo - alto;
+      g.fillStyle(c.vegetacion).fillRoundedRect(x, y, 16, alto, 8)
+        .fillRoundedRect(x - 22, y + 25, 12, 55, 6).fillRect(x - 16, y + 68, 28, 12)
+        .fillRoundedRect(x + 26, y + 12, 12, 55, 6).fillRect(x + 8, y + 55, 26, 12);
+    }
+  } else {
+    for (const [x, copa] of [[40, 170], [420, 190], [620, 145]]) {
+      g.fillStyle(c.troncos).fillRect(x - 5, copa + 50, 10, nivel.suelo - copa - 50);
+      g.fillStyle(c.vegetacion).fillTriangle(x - 35, copa + 70, x, copa, x + 35, copa + 70)
+        .fillTriangle(x - 48, 305, x, copa + 40, x + 48, 305);
+    }
+  }
+  // Pequeños detalles enlazan el paisaje con la base, sin tapar ni teñir actores.
+  g.lineStyle(2, c.detalles);
+  for (const x of [75, 235, 350, 515, 585]) g.lineBetween(x, nivel.suelo, x - 4, nivel.suelo - 8).lineBetween(x, nivel.suelo, x + 5, nivel.suelo - 5);
+  g.fillStyle(a.suelo).fillRect(0, nivel.suelo, nivel.ancho, nivel.alto - nivel.suelo);
+  g.fillStyle(a.franja).fillRect(0, nivel.suelo + 10, nivel.ancho, 15);
+}
+
 export function crearPaisaje(scene, nivel) {
-  scene.cameras.main.setBackgroundColor('#dceff0');
-  const g = scene.add.graphics();
-  // Colinas estáticas; sin parallax ni animación ambiental permanente.
-  g.fillStyle(0xc9e0bd).fillEllipse(270, 320, 700, 260).fillEllipse(1050, 320, 900, 310).fillEllipse(1680, 320, 620, 240);
-  for (const x of [80, 700, 1450]) {
-    g.fillStyle(0xd1e6df).fillEllipse(x + 30, 65, 95, 25).fillEllipse(x, 61, 65, 32);
+  // Componer cada fondo opaco ANTES de aplicar alpha: en Graphics la alpha
+  // se aplica a cada primitiva y sobremezcla el relieve durante el fade.
+  // generateTexture actualiza/refresca el mismo CanvasTexture si la clave existe.
+  const pincel = scene.make.graphics({ add: false });
+  scene.events.once('shutdown', () => pincel.destroy());
+  const keys = ['paisaje-0', 'paisaje-1'];
+  const indices = [-1, -1];
+  function pintar(i, indice) {
+    dibujarAmbiente(pincel, AMBIENTES[indice], nivel);
+    pincel.generateTexture(keys[i], nivel.ancho, nivel.alto);
+    indices[i] = indice;
   }
-  for (const x of [430, 1110, 1570]) {
-    g.fillStyle(0x947552).fillRoundedRect(x, 207, 14, 113, 4);
-    g.fillStyle(0x83b28a).fillCircle(x + 8, 185, 43).fillCircle(x - 15, 205, 31).fillCircle(x + 32, 205, 30);
-  }
-  g.fillStyle(0xabca84).fillRect(0, nivel.suelo, nivel.ancho, 40);
-  g.fillStyle(0xffedce).fillRect(0, nivel.suelo + 10, nivel.ancho, 15);
-  for (let x = 20; x < nivel.ancho; x += 85) {
-    g.fillStyle(0x246451).fillTriangle(x, 320, x + 3, 310, x + 7, 320);
-    g.fillStyle(0xffda32).fillCircle(x + 20, 317, 3);
-  }
+  pintar(0, 0); pintar(1, 1);
+  const capas = keys.map((key, i) => scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(-2 + i));
+  const etiqueta = scene.add.text(16, 16, '', { fontFamily: 'sans-serif', fontSize: '16px', color: '#123a43', backgroundColor: '#fffdf8', fixedWidth: 200, fixedHeight: 30, padding: { left: 6, top: 4 } }).setDepth(3);
+  const paisaje = { capas, etiqueta, etiquetaActual: -1,
+    actualizar(distancia) {
+      const s = estadoAmbiente(distancia);
+      for (const [i, indice] of [s.actual, s.siguiente].entries()) {
+        if (indices[i] !== indice) pintar(i, indice);
+      }
+      capas[1].setAlpha(s.mezcla);
+      const dominante = s.mezcla >= 0.5 ? s.siguiente : s.actual;
+      if (this.etiquetaActual !== dominante) {
+        const a = AMBIENTES[dominante];
+        etiqueta.setText(`${a.nombre} · ${a.noche ? 'noche' : 'día'}`);
+        this.etiquetaActual = dominante;
+      }
+      this.estado = s;
+    },
+  };
+  paisaje.actualizar(0);
+  return paisaje;
 }

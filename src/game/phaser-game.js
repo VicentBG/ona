@@ -26,7 +26,7 @@ export function crearJuego(parent, entrada, partida, informar, progreso = () => 
       create() {
         try {
           crearPersonajes(this);
-          crearPaisaje(this, NIVEL);
+          this.paisaje = crearPaisaje(this, NIVEL);
           this.reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
           if (!this.anims.exists('ona-camina')) {
             for (const [key, frames, frameRate] of [
@@ -67,7 +67,6 @@ export function crearJuego(parent, entrada, partida, informar, progreso = () => 
           const paso = dt => this.avanzar(dt * 1000);
           mundo.on(Phaser.Physics.Arcade.Events.WORLD_STEP, paso);
           this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => mundo.off(Phaser.Physics.Arcade.Events.WORLD_STEP, paso));
-          this.add.text(28, 24, 'Ona avanza sola · Salta o agáchate', { fontFamily: 'sans-serif', fontSize: '16px', color: '#123a43' });
           game.canvas.setAttribute('role', 'img');
           game.canvas.setAttribute('aria-label', 'Recorrido infinito visual de Ona. Controles e instrucciones fuera del canvas.');
           const nivel = this;
@@ -112,6 +111,7 @@ export function crearJuego(parent, entrada, partida, informar, progreso = () => 
       avanzar(milis) {
         if (partida.estado !== 'jugando') return;
         for (const slot of avanzar(partida, this.recorrido, milis)) this.configurar(this.recorrido.tramos[slot]);
+        this.paisaje.actualizar(partida.distancia);
         for (const tramo of this.recorrido.tramos) {
           for (const a of this.pools[tramo.slot]) {
             if (a.sprite.active) a.sprite.body.reset(tramo.x + a.local.x, a.local.y);
