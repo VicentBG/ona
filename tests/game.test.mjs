@@ -4,8 +4,8 @@ import test from 'node:test';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('la partida captura una vez, limita daño y separa pausa y finales', async () => {
-  const { nuevaPartida, capturar, golpear, terminar } = await import('../src/game/rules.js');
+test('la partida captura una vez, limita daño y separa pausa y fin', async () => {
+  const { nuevaPartida, capturar, golpear } = await import('../src/game/rules.js');
   const s = nuevaPartida();
   assert.equal(s.vidas, 5);
   assert.equal(capturar(s, 'a'), true);
@@ -22,11 +22,9 @@ test('la partida captura una vez, limita daño y separa pausa y finales', async 
   assert.equal(golpear(s, 6000), true);
   assert.equal(golpear(s, 8000), true);
   assert.equal(s.estado, 'fin');
-  terminar(s);
-  assert.equal(s.estado, 'fin');
+  assert.equal(capturar(s, 'c'), false);
   const next = nuevaPartida();
-  terminar(next);
-  assert.equal(next.estado, 'victoria');
+  assert.equal(next.estado, 'jugando');
   assert.equal(next.capturas.size, 0);
 });
 
@@ -54,6 +52,11 @@ test('la ruta ofrece controles HTML y carga el motor solo mediante import dinám
   assert.match(page, /data-action="agachar"/);
   assert.doesNotMatch(page, /data-action="(?:izquierda|derecha)"/);
   assert.match(page, /data-score/);
+  assert.match(page, /data-distance/);
+  assert.match(page, /data-speed/);
+  assert.doesNotMatch(page, /data-count>0<\/span>\/3/);
+  assert.match(page, /Supervivencia infinita/);
+  assert.doesNotMatch(page.match(/<p[^>]*data-status[^>]*>[\s\S]*?<\/p>/)[0], /data-distance|data-speed/, 'No anunciar progreso a cada tick');
   assert.match(page, /data-action="salto"/);
   assert.doesNotMatch(page, /<canvas|modulepreload/);
   const source = await read('src/game/controller.js');

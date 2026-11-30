@@ -8,12 +8,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="etiqueta">Un paseo con Ona · dibujos originales</p>
       <h1>Juega con Ona</h1>
       <p>Ona avanza sola y tiene cinco vidas. Salta sobre el lomo de los jabalíes para eliminarlos y ganar 5 puntos; agáchate para pasar bajo las jirafas. Cada conejo suma 1 punto. Los contactos laterales y no agacharse restan una vida, con protección breve tras el daño.</p>
-      <p><strong>Prototipo de acciones:</strong> este tramo todavía tiene final. El recorrido infinito y la aceleración llegarán en una fase posterior.</p>
+      <p><strong>Supervivencia infinita:</strong> el recorrido no tiene meta; solo termina al perder las cinco vidas. El ritmo aumenta poco a poco hasta un límite y vuelve al inicio al reiniciar. Hay conejos de suelo, salto, paso agachado y rebote: todos son opcionales.</p>
     </div>
     <div class="game-shell" data-game>
       <div class="game-stage" id="partida-ona" data-stage>
       <div class="game-hud">
-        <p>Vidas: <span data-lives>5</span> · Puntos: <span data-score>0</span> · Conejos: <span data-count>0</span>/3</p>
+        <p>Vidas: <span data-lives>5</span> · Puntos: <span data-score>0</span> · Conejos: <span data-count>0</span> · Distancia: <span data-distance>0</span> · Ritmo: <span data-speed>220</span></p>
         <div class="game-actions">
           <button type="button" data-start>Jugar</button>
           <button type="button" data-pause disabled>Pausa</button>

@@ -37,12 +37,17 @@ export function montarJuego(root) {
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
   }
+  function progreso() {
+    root.querySelector('[data-distance]').textContent = Math.floor(partida.distancia);
+    root.querySelector('[data-speed]').textContent = Math.floor(partida.velocidad);
+  }
   function pintar(mensaje) {
     root.dataset.state = fase;
     escenario.dataset.state = fase;
     root.querySelector('[data-lives]').textContent = partida.vidas;
-    root.querySelector('[data-count]').textContent = partida.capturas.size;
+    root.querySelector('[data-count]').textContent = partida.conejos;
     root.querySelector('[data-score]').textContent = partida.puntos;
+    progreso();
     inicio.hidden = Boolean(juego);
     inicio.disabled = fase === 'cargando';
     pausa.disabled = fase !== 'jugando';
@@ -62,9 +67,9 @@ export function montarJuego(root) {
   }
   function informar() {
     fase = partida.estado;
-    if (fase === 'victoria' || fase === 'fin') {
+    if (fase === 'fin') {
       limpiar(); juego?.pausar();
-      pintar(fase === 'victoria' ? `Tramo de prueba completado. ${partida.puntos} puntos. Puedes reiniciar.` : `Fin de partida. Sin vidas. ${partida.puntos} puntos. Puedes reiniciar.`);
+      pintar(`Fin de partida. Sin vidas. ${partida.puntos} puntos. Puedes reiniciar.`);
     } else {
       pintar(`Jugando. ${partida.vidas} vidas. ${partida.puntos} puntos. Ona avanza sola.`);
     }
@@ -82,7 +87,7 @@ export function montarJuego(root) {
       await limpiezaAnterior;
       const { crearJuego } = await import('./phaser-game.js');
       if (eliminado) return;
-      arrancando = crearJuego(campo, entrada, partida, informar);
+      arrancando = crearJuego(campo, entrada, partida, informar, progreso);
       const motor = await arrancando;
       if (eliminado) return;
       juego = motor;

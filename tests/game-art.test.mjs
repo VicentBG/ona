@@ -1,19 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-test('el nivel corto mantiene tres conejos y una geometría acotada', async () => {
+test('el escenario lógico es fijo, sin meta ni físicas según viewport', async () => {
   const { NIVEL } = await import('../src/game/level.js');
-  assert.equal(NIVEL.conejos.length, 3);
-  assert.equal(new Set(NIVEL.conejos.map(c => c.id)).size, 3);
-  assert.equal(NIVEL.ancho, 3600);
-  assert.equal(NIVEL.jabalies.length, 3);
-  assert.equal(NIVEL.jirafas.length, 3);
-  assert.ok(NIVEL.meta > NIVEL.jirafas.at(-1).x + 200);
-  for (const p of NIVEL.plataformas) {
-    assert.ok(p.y >= 170 && p.y <= 250);
-    assert.ok(p.x - p.ancho / 2 > 0 && p.x + p.ancho / 2 < NIVEL.meta);
-  }
-  assert.ok(NIVEL.conejos.some(c => c.x === NIVEL.jirafas[0].x), 'Captura en el paso agachado de prueba');
+  assert.deepEqual(NIVEL, { ancho: 640, alto: 360, suelo: 320 });
+  assert.equal('meta' in NIVEL, false);
 });
 
 test('el arte original genera diez texturas una vez y libera cada Graphics temporal', async () => {

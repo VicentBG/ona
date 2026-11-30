@@ -1,10 +1,13 @@
+import { DIFICULTAD } from './level.js';
+
 export function nuevaPartida() {
-  return { estado: 'jugando', vidas: 5, puntos: 0, capturas: new Set(), abatidos: new Set(), invulnerableHasta: -1 };
+  return { estado: 'jugando', vidas: 5, puntos: 0, conejos: 0, distancia: 0, tiempoActivo: 0, velocidad: DIFICULTAD.inicial, capturas: new Set(), abatidos: new Set(), invulnerableHasta: -1 };
 }
 
 export function capturar(partida, id) {
   if (partida.estado !== 'jugando' || partida.capturas.has(id)) return false;
   partida.capturas.add(id);
+  partida.conejos += 1;
   partida.puntos += 1;
   return true;
 }
@@ -23,8 +26,4 @@ export function golpear(partida, tiempo) {
   partida.invulnerableHasta = tiempo + 1200;
   if (partida.vidas === 0) partida.estado = 'fin';
   return true;
-}
-
-export function terminar(partida) {
-  if (partida.estado === 'jugando') partida.estado = 'victoria';
 }

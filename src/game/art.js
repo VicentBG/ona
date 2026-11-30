@@ -107,10 +107,4 @@ export function crearPaisaje(scene, nivel) {
     g.fillStyle(0x246451).fillTriangle(x, 320, x + 3, 310, x + 7, 320);
     g.fillStyle(0xffda32).fillCircle(x + 20, 317, 3);
   }
-  // La casita y el banderín indican una meta, no material de otro juego.
-  g.fillStyle(0xffe1cc).fillRoundedRect(nivel.meta - 34, 248, 64, 72, 4);
-  g.fillStyle(0x87503c).fillTriangle(nivel.meta - 45, 250, nivel.meta - 2, 215, nivel.meta + 42, 250);
-  g.fillStyle(0x123a43).fillRoundedRect(nivel.meta - 14, 276, 24, 44, 10);
-  linea(g, nivel.meta - 65, 222, nivel.meta - 65, 320, 4);
-  g.fillStyle(0xffda32).fillTriangle(nivel.meta - 63, 222, nivel.meta - 29, 231, nivel.meta - 63, 244);
 }
